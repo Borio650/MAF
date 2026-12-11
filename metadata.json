@@ -1,0 +1,6 @@
+{
+  "name": "Maison de Grace KP - Gestion de Cellule",
+  "description": "Application web moderne et sécurisée de gestion des statistiques, réunions et rapports pour la cellule de prière Maison de Grace KP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

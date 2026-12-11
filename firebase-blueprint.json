@@ -1,0 +1,395 @@
+{
+  "entities": {
+    "Cell": {
+      "title": "Cell",
+      "description": "Configuration and profile of a prayer cell",
+      "type": "object",
+      "properties": {
+        "cellId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cellName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "verse": {
+          "type": "string",
+          "maxLength": 350
+        },
+        "contactPhone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "contactEmail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "footerText": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "churchLogo": {
+          "type": "string",
+          "maxLength": 90000
+        },
+        "churchLogoSize": {
+          "type": "number"
+        },
+        "firstResponsible": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "responsibleInCharge": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "cellId",
+        "cellName",
+        "currency",
+        "subtitle",
+        "verse",
+        "contactPhone",
+        "contactEmail",
+        "location",
+        "footerText",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CellMember": {
+      "title": "CellMember",
+      "description": "Authorized user profile and role within a prayer cell",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cellId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Administrateur", "Responsable", "Lecteur"]
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "inviteId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "cellId",
+        "name",
+        "email",
+        "role",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CellInvite": {
+      "title": "CellInvite",
+      "description": "Email-based authorization and role assignment created by an admin",
+      "type": "object",
+      "properties": {
+        "cellId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Administrateur", "Responsable", "Lecteur"]
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "invitedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "cellId",
+        "name",
+        "email",
+        "role",
+        "isActive",
+        "invitedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WednesdayReport": {
+      "title": "WednesdayReport",
+      "description": "Weekly Wednesday cell meeting attendance, conversions, offerings, and notes",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "cellId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "meetingDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "women": {
+          "type": "number"
+        },
+        "men": {
+          "type": "number"
+        },
+        "teenagers": {
+          "type": "number"
+        },
+        "children": {
+          "type": "number"
+        },
+        "totalPeople": {
+          "type": "number"
+        },
+        "newPeople": {
+          "type": "number"
+        },
+        "acceptedJesus": {
+          "type": "number"
+        },
+        "offerings": {
+          "type": "number"
+        },
+        "positiveNotes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "negativeNotes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "improvements": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "cellId",
+        "meetingDate",
+        "women",
+        "men",
+        "teenagers",
+        "children",
+        "totalPeople",
+        "newPeople",
+        "acceptedJesus",
+        "offerings",
+        "positiveNotes",
+        "negativeNotes",
+        "improvements",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SundayReport": {
+      "title": "SundayReport",
+      "description": "Sunday BACINTA service attendance report",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number"
+        },
+        "cellId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "meetingDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "bacintaTotal": {
+          "type": "number"
+        },
+        "oldPeople": {
+          "type": "number"
+        },
+        "newPeople": {
+          "type": "number"
+        },
+        "totalPeople": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "cellId",
+        "meetingDate",
+        "bacintaTotal",
+        "oldPeople",
+        "newPeople",
+        "totalPeople",
+        "notes",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/cells/{cellId}": {
+      "schema": {
+        "$ref": "#/entities/Cell"
+      },
+      "description": "Prayer cell settings and ownership metadata"
+    },
+    "/cells/{cellId}/members/{memberId}": {
+      "schema": {
+        "$ref": "#/entities/CellMember"
+      },
+      "description": "Verified cell members and their RBAC roles"
+    },
+    "/cells/{cellId}/invites/{inviteId}": {
+      "schema": {
+        "$ref": "#/entities/CellInvite"
+      },
+      "description": "Email-keyed invitations created by admins to grant Responsable or Lecteur roles"
+    },
+    "/cells/{cellId}/wednesdayReports/{reportId}": {
+      "schema": {
+        "$ref": "#/entities/WednesdayReport"
+      },
+      "description": "Wednesday prayer meeting reports synced across devices"
+    },
+    "/cells/{cellId}/sundayReports/{reportId}": {
+      "schema": {
+        "$ref": "#/entities/SundayReport"
+      },
+      "description": "Sunday BACINTA attendance reports synced across devices"
+    }
+  }
+}

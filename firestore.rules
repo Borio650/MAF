@@ -1,0 +1,360 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isSignedInVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedInVerified() && request.auth.uid == uid;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedInVerified() && request.auth.token.email == 'dalougouboris650@gmail.com';
+    }
+
+    function isCellAdmin(cellId) {
+      return isBootstrappedAdmin() || (
+        isSignedInVerified() &&
+        exists(/databases/$(database)/documents/cells/$(cellId)/members/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/cells/$(cellId)/members/$(request.auth.uid)).data.role == 'Administrateur' &&
+        get(/databases/$(database)/documents/cells/$(cellId)/members/$(request.auth.uid)).data.isActive == true
+      );
+    }
+
+    function isActiveMember(cellId) {
+      return isSignedInVerified() && (
+        isBootstrappedAdmin() || (
+          exists(/databases/$(database)/documents/cells/$(cellId)/members/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/cells/$(cellId)/members/$(request.auth.uid)).data.isActive == true
+        )
+      );
+    }
+
+    function isEditorMember(cellId) {
+      return isSignedInVerified() && (
+        isBootstrappedAdmin() || (
+          exists(/databases/$(database)/documents/cells/$(cellId)/members/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/cells/$(cellId)/members/$(request.auth.uid)).data.isActive == true &&
+          get(/databases/$(database)/documents/cells/$(cellId)/members/$(request.auth.uid)).data.role in ['Administrateur', 'Responsable']
+        )
+      );
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidCell(data, cellId) {
+      return data.keys().hasAll([
+        'cellId', 'cellName', 'currency', 'subtitle', 'verse',
+        'contactPhone', 'contactEmail', 'location', 'footerText',
+        'ownerUid', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'cellId', 'cellName', 'currency', 'subtitle', 'verse',
+        'contactPhone', 'contactEmail', 'location', 'footerText',
+        'churchLogo', 'churchLogoSize', 'firstResponsible', 'responsibleInCharge',
+        'ownerUid', 'createdAt', 'updatedAt'
+      ]) &&
+      data.cellId is string && data.cellId == cellId && data.cellId.size() >= 1 && data.cellId.size() <= 64 && data.cellId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.cellName is string && data.cellName.size() >= 1 && data.cellName.size() <= 120 &&
+      data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 16 &&
+      data.subtitle is string && data.subtitle.size() <= 250 &&
+      data.verse is string && data.verse.size() <= 350 &&
+      data.contactPhone is string && data.contactPhone.size() <= 40 &&
+      data.contactEmail is string && data.contactEmail.size() <= 120 &&
+      data.location is string && data.location.size() <= 200 &&
+      data.footerText is string && data.footerText.size() <= 250 &&
+      (!('churchLogo' in data) || (data.churchLogo is string && data.churchLogo.size() <= 90000)) &&
+      (!('churchLogoSize' in data) || (data.churchLogoSize is number && data.churchLogoSize >= 48 && data.churchLogoSize <= 220)) &&
+      (!('firstResponsible' in data) || (data.firstResponsible is string && data.firstResponsible.size() <= 120)) &&
+      (!('responsibleInCharge' in data) || (data.responsibleInCharge is string && data.responsibleInCharge.size() <= 120)) &&
+      data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 && data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidCellMember(data, cellId, memberId) {
+      return data.keys().hasAll([
+        'uid', 'cellId', 'name', 'email', 'role', 'isActive', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'cellId', 'name', 'email', 'role', 'isActive', 'inviteId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == memberId && isValidId(data.uid) &&
+      data.cellId is string && data.cellId == cellId && data.cellId.size() >= 1 && data.cellId.size() <= 64 && data.cellId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 150 &&
+      data.role is string && data.role in ['Administrateur', 'Responsable', 'Lecteur'] &&
+      data.isActive is bool &&
+      (!('inviteId' in data) || (data.inviteId is string && data.inviteId.size() <= 128 && data.inviteId.matches('^[a-zA-Z0-9_\\-]+$'))) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidCellInvite(data, cellId) {
+      return data.keys().hasAll([
+        'cellId', 'name', 'email', 'role', 'isActive', 'invitedByUid', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'cellId', 'name', 'email', 'role', 'isActive', 'invitedByUid', 'createdAt', 'updatedAt'
+      ]) &&
+      data.cellId is string && data.cellId == cellId && data.cellId.size() >= 1 && data.cellId.size() <= 64 && data.cellId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 150 &&
+      data.role is string && data.role in ['Administrateur', 'Responsable', 'Lecteur'] &&
+      data.isActive is bool &&
+      data.invitedByUid is string && data.invitedByUid.size() >= 1 && data.invitedByUid.size() <= 128 && data.invitedByUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidWednesdayReport(data, cellId) {
+      return data.keys().hasAll([
+        'id', 'cellId', 'meetingDate', 'women', 'men', 'teenagers', 'children',
+        'totalPeople', 'newPeople', 'acceptedJesus', 'offerings',
+        'positiveNotes', 'negativeNotes', 'improvements', 'createdByUid', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'cellId', 'meetingDate', 'women', 'men', 'teenagers', 'children',
+        'totalPeople', 'newPeople', 'acceptedJesus', 'offerings',
+        'positiveNotes', 'negativeNotes', 'improvements', 'createdByUid', 'createdAt', 'updatedAt'
+      ]) &&
+      data.id is number &&
+      data.cellId is string && data.cellId == cellId && data.cellId.size() >= 1 && data.cellId.size() <= 64 && data.cellId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.meetingDate is string && data.meetingDate.size() == 10 && data.meetingDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+      data.women is number && data.women >= 0 &&
+      data.men is number && data.men >= 0 &&
+      data.teenagers is number && data.teenagers >= 0 &&
+      data.children is number && data.children >= 0 &&
+      data.totalPeople is number && data.totalPeople >= 0 &&
+      data.newPeople is number && data.newPeople >= 0 &&
+      data.acceptedJesus is number && data.acceptedJesus >= 0 &&
+      data.offerings is number && data.offerings >= 0 &&
+      data.positiveNotes is string && data.positiveNotes.size() <= 2000 &&
+      data.negativeNotes is string && data.negativeNotes.size() <= 2000 &&
+      data.improvements is string && data.improvements.size() <= 2000 &&
+      data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 && data.createdByUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSundayReport(data, cellId) {
+      return data.keys().hasAll([
+        'id', 'cellId', 'meetingDate', 'bacintaTotal', 'oldPeople',
+        'newPeople', 'totalPeople', 'notes', 'createdByUid', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'cellId', 'meetingDate', 'bacintaTotal', 'oldPeople',
+        'newPeople', 'totalPeople', 'notes', 'createdByUid', 'createdAt', 'updatedAt'
+      ]) &&
+      data.id is number &&
+      data.cellId is string && data.cellId == cellId && data.cellId.size() >= 1 && data.cellId.size() <= 64 && data.cellId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.meetingDate is string && data.meetingDate.size() == 10 && data.meetingDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+      data.bacintaTotal is number && data.bacintaTotal >= 0 &&
+      data.oldPeople is number && data.oldPeople >= 0 &&
+      data.newPeople is number && data.newPeople >= 0 &&
+      data.totalPeople is number && data.totalPeople >= 0 &&
+      data.notes is string && data.notes.size() <= 2000 &&
+      data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 && data.createdByUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Startup connectivity check path
+    match /test/{docId} {
+      allow get: if isSignedIn() && docId == 'connection';
+    }
+
+    // 4. Cell Root Collection
+    match /cells/{cellId} {
+      allow get: if isValidId(cellId) && isActiveMember(cellId);
+      allow list: if isActiveMember(cellId) && existing().cellId == cellId;
+
+      allow create: if isSignedInVerified() &&
+        isValidId(cellId) &&
+        isValidCell(incoming(), cellId) &&
+        isBootstrappedAdmin() &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedInVerified() &&
+        isValidId(cellId) &&
+        isValidCell(incoming(), cellId) &&
+        isCellAdmin(cellId) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'cellName', 'currency', 'subtitle', 'verse',
+          'contactPhone', 'contactEmail', 'location', 'footerText',
+          'churchLogo', 'churchLogoSize', 'firstResponsible', 'responsibleInCharge', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+
+      // 5. Cell Members (PII-isolated: owner or admin only)
+      match /members/{memberId} {
+        allow get: if isValidId(cellId) && isValidId(memberId) && (isOwner(memberId) || isCellAdmin(cellId));
+        allow list: if isCellAdmin(cellId) && existing().cellId == cellId;
+
+        allow create: if isSignedInVerified() &&
+          isValidId(cellId) &&
+          isValidId(memberId) &&
+          isValidCellMember(incoming(), cellId, memberId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/cells/$(cellId)) && (
+            // Bootstrapped admin or existing admin creating member
+            isCellAdmin(cellId) ||
+            // Bootstrapped admin self-registering
+            (isOwner(memberId) && isBootstrappedAdmin() && incoming().role == 'Administrateur' && incoming().isActive == true) ||
+            // Invited user claiming their verified invite
+            (
+              isOwner(memberId) &&
+              'inviteId' in incoming() &&
+              exists(/databases/$(database)/documents/cells/$(cellId)/invites/$(incoming().inviteId)) &&
+              get(/databases/$(database)/documents/cells/$(cellId)/invites/$(incoming().inviteId)).data.email == request.auth.token.email &&
+              get(/databases/$(database)/documents/cells/$(cellId)/invites/$(incoming().inviteId)).data.isActive == true &&
+              incoming().role == get(/databases/$(database)/documents/cells/$(cellId)/invites/$(incoming().inviteId)).data.role &&
+              incoming().isActive == true &&
+              incoming().email == request.auth.token.email
+            )
+          );
+
+        allow update: if isSignedInVerified() &&
+          isValidId(cellId) &&
+          isValidId(memberId) &&
+          isValidCellMember(incoming(), cellId, memberId) &&
+          incoming().uid == existing().uid &&
+          incoming().cellId == existing().cellId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            (isCellAdmin(cellId) && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'isActive', 'updatedAt'])) ||
+            (isOwner(memberId) && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt']))
+          );
+
+        allow delete: if isSignedInVerified() && isValidId(cellId) && isValidId(memberId) && isCellAdmin(cellId) && memberId != request.auth.uid;
+      }
+
+      // 6. Cell Invites (PII-isolated: invited email owner or admin only)
+      match /invites/{inviteId} {
+        allow get: if isValidId(cellId) && isValidId(inviteId) && (
+          isCellAdmin(cellId) ||
+          (isSignedInVerified() && existing().email == request.auth.token.email)
+        );
+        allow list: if isCellAdmin(cellId) || (isSignedInVerified() && existing().email == request.auth.token.email);
+
+        allow create: if isSignedInVerified() &&
+          isValidId(cellId) &&
+          isValidId(inviteId) &&
+          isValidCellInvite(incoming(), cellId) &&
+          isCellAdmin(cellId) &&
+          incoming().invitedByUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/cells/$(cellId));
+
+        allow update: if isSignedInVerified() &&
+          isValidId(cellId) &&
+          isValidId(inviteId) &&
+          isValidCellInvite(incoming(), cellId) &&
+          isCellAdmin(cellId) &&
+          incoming().cellId == existing().cellId &&
+          incoming().invitedByUid == existing().invitedByUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'role', 'isActive', 'updatedAt']);
+
+        allow delete: if isSignedInVerified() && isValidId(cellId) && isValidId(inviteId) && isCellAdmin(cellId);
+      }
+
+      // 7. Wednesday Reports
+      match /wednesdayReports/{reportId} {
+        allow get: if isValidId(cellId) && isValidId(reportId) && isActiveMember(cellId);
+        allow list: if isActiveMember(cellId) && existing().cellId == cellId;
+
+        allow create: if isSignedInVerified() &&
+          isValidId(cellId) &&
+          isValidId(reportId) &&
+          isValidWednesdayReport(incoming(), cellId) &&
+          isEditorMember(cellId) &&
+          incoming().createdByUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/cells/$(cellId));
+
+        allow update: if isSignedInVerified() &&
+          isValidId(cellId) &&
+          isValidId(reportId) &&
+          isValidWednesdayReport(incoming(), cellId) &&
+          isEditorMember(cellId) &&
+          incoming().cellId == existing().cellId &&
+          incoming().createdByUid == existing().createdByUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'id', 'meetingDate', 'women', 'men', 'teenagers', 'children',
+            'totalPeople', 'newPeople', 'acceptedJesus', 'offerings',
+            'positiveNotes', 'negativeNotes', 'improvements', 'updatedAt'
+          ]);
+
+        allow delete: if isSignedInVerified() && isValidId(cellId) && isValidId(reportId) && isEditorMember(cellId);
+      }
+
+      // 8. Sunday Reports
+      match /sundayReports/{reportId} {
+        allow get: if isValidId(cellId) && isValidId(reportId) && isActiveMember(cellId);
+        allow list: if isActiveMember(cellId) && existing().cellId == cellId;
+
+        allow create: if isSignedInVerified() &&
+          isValidId(cellId) &&
+          isValidId(reportId) &&
+          isValidSundayReport(incoming(), cellId) &&
+          isEditorMember(cellId) &&
+          incoming().createdByUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/cells/$(cellId));
+
+        allow update: if isSignedInVerified() &&
+          isValidId(cellId) &&
+          isValidId(reportId) &&
+          isValidSundayReport(incoming(), cellId) &&
+          isEditorMember(cellId) &&
+          incoming().cellId == existing().cellId &&
+          incoming().createdByUid == existing().createdByUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'id', 'meetingDate', 'bacintaTotal', 'oldPeople',
+            'newPeople', 'totalPeople', 'notes', 'updatedAt'
+          ]);
+
+        allow delete: if isSignedInVerified() && isValidId(cellId) && isValidId(reportId) && isEditorMember(cellId);
+      }
+    }
+  }
+}

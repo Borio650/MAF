@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="blueBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="50%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+    <filter id="whiteShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0F172A" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <!-- Background with rounded corners in Royal Blue -->
+  <rect width="512" height="512" rx="110" fill="url(#blueBg)"/>
+  
+  <!-- Outer subtle circular halo in White -->
+  <circle cx="256" cy="256" r="190" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="3" stroke-dasharray="12 8"/>
+  <circle cx="256" cy="256" r="160" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2"/>
+
+  <!-- Stylized Church / Cathedral silhouette & Cross in Pure White -->
+  <g filter="url(#whiteShadow)" fill="#FFFFFF">
+    <!-- Roof / Cathedral Spire -->
+    <path d="M256 90 L340 210 L172 210 Z"/>
+    
+    <!-- Central Latin Cross on spire -->
+    <rect x="250" y="55" width="12" height="55" rx="4"/>
+    <rect x="238" y="70" width="36" height="11" rx="4"/>
+
+    <!-- Main Building facade -->
+    <path d="M190 210 L322 210 L322 370 L190 370 Z"/>
+    
+    <!-- Arched Portal Door in Deep Blue -->
+    <path d="M232 370 L232 295 Q256 270 280 295 L280 370 Z" fill="#172554"/>
+
+    <!-- Left Wing -->
+    <path d="M140 250 L190 220 L190 370 L140 370 Z" opacity="0.95"/>
+    <rect x="156" y="270" width="18" height="35" rx="9" fill="#172554"/>
+
+    <!-- Right Wing -->
+    <path d="M372 250 L322 220 L322 370 L372 370 Z" opacity="0.95"/>
+    <rect x="338" y="270" width="18" height="35" rx="9" fill="#172554"/>
+
+    <!-- Foundation Steps -->
+    <rect x="110" y="370" width="292" height="18" rx="4"/>
+    <rect x="90" y="388" width="332" height="18" rx="4"/>
+  </g>
+
+  <!-- Typography in Crisp White -->
+  <text x="256" y="445" font-family="sans-serif" font-weight="800" font-size="28" fill="#FFFFFF" text-anchor="middle" letter-spacing="4">
+    GRACE KP
+  </text>
+</svg>

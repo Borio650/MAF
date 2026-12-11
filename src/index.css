@@ -1,0 +1,161 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .font-display {
+    font-family: 'Cinzel', serif, system-ui;
+  }
+}
+
+/* Fernly Design System adapted to Maison de Grace KP Blue & White */
+:root {
+  --fy-a: #1d4ed8;
+  --fy-950: #172554;
+  --fy-800: #1e40af;
+  --fy-700: #1d4ed8;
+  --fy-600: #2563eb;
+  --fy-400: #60a5fa;
+  --fy-100: #dbeafe;
+}
+
+.fy-primary {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #1e40af 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 20px -6px rgba(29, 78, 216, 0.42);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.fy-primary:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 12px 26px -6px rgba(29, 78, 216, 0.52);
+}
+
+.fy-ghost {
+  background: #ffffff;
+  color: #172554;
+  border: 1px solid #dbeafe;
+  box-shadow: 0 2px 8px -2px rgba(23, 37, 84, 0.06);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fy-ghost:hover {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.dark .fy-ghost {
+  background: #162444;
+  color: #e2e8f0;
+  border-color: rgba(96, 165, 250, 0.22);
+}
+
+.dark .fy-ghost:hover {
+  background: #1d315c;
+  border-color: rgba(96, 165, 250, 0.4);
+}
+
+.fy-hero {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(96, 165, 250, 0.32), transparent 46%),
+    linear-gradient(150deg, #1d4ed8 0%, #1e3a8a 52%, #0f172a 100%);
+  border: 1px solid rgba(147, 197, 253, 0.28);
+  box-shadow: 0 16px 34px -14px rgba(29, 78, 216, 0.5);
+}
+
+.fy-swirl {
+  background:
+    radial-gradient(circle at 15% 15%, rgba(96, 165, 250, 0.35), transparent 45%),
+    radial-gradient(circle at 90% 85%, rgba(37, 99, 235, 0.42), transparent 52%),
+    linear-gradient(145deg, #172554 0%, #1e3a8a 55%, #1d4ed8 100%);
+  border: 1px solid rgba(147, 197, 253, 0.24);
+  box-shadow: 0 14px 30px -12px rgba(23, 37, 84, 0.55);
+}
+
+.fy-hatch {
+  background-color: #f8fbff;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(29, 78, 216, 0.06),
+    rgba(29, 78, 216, 0.06) 4px,
+    transparent 4px,
+    transparent 10px
+  );
+}
+
+.dark .fy-hatch {
+  background-color: #0d1830;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(96, 165, 250, 0.09),
+    rgba(96, 165, 250, 0.09) 4px,
+    transparent 4px,
+    transparent 10px
+  );
+}
+
+.fy-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.fy-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fy-scroll::-webkit-scrollbar-thumb {
+  background: rgba(29, 78, 216, 0.18);
+  border-radius: 999px;
+}
+
+.fy-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(29, 78, 216, 0.34);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 6mm;
+  }
+  body,
+  html {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .report-page {
+    break-after: page;
+    page-break-after: always;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+  }
+  .report-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}
